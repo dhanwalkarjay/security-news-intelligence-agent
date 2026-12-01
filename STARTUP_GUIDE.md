@@ -11,12 +11,12 @@
 ```bash
 cd backend
 npm install
-npm run dev    # Starts on port 5000
+npm run dev    # Starts on port 5001
 ```
 
 Expected output:
 ```
-Server running on http://localhost:5000
+Server running on http://localhost:5001
 MongoDB connected successfully
 ```
 
@@ -38,14 +38,14 @@ Expected output:
 ### 1. GET /health
 Check backend status
 ```bash
-curl http://localhost:5000/health
+curl http://localhost:5001/health
 ```
 Response: `{"status":"ok","mongo":"connected"}`
 
 ### 2. POST /api/news/fetch
 Fetch articles for keyword
 ```bash
-curl -X POST http://localhost:5000/api/news/fetch \
+curl -X POST http://localhost:5001/api/news/fetch \
   -H "Content-Type: application/json" \
   -d '{"keyword":"ransomware"}'
 ```
@@ -53,13 +53,13 @@ curl -X POST http://localhost:5000/api/news/fetch \
 ### 3. GET /api/news/articles
 Get all stored articles
 ```bash
-curl http://localhost:5000/api/news/articles
+curl http://localhost:5001/api/news/articles
 ```
 
 ### 4. POST /api/ai/analyze
 Analyze an article
 ```bash
-curl -X POST http://localhost:5000/api/ai/analyze \
+curl -X POST http://localhost:5001/api/ai/analyze \
   -H "Content-Type: application/json" \
   -d '{"articleId":"<article_id>","skills":"Python, networking"}'
 ```
@@ -81,7 +81,7 @@ curl -X POST http://localhost:5000/api/ai/analyze \
 1. Select an article from dropdown
 2. Enter skills (e.g., "SOC, Linux, Python")
 3. Click "Analyze Selected Article"
-4. ✅ Should show 3 tabs: Executive, Technical, Beginner
+4. ✅ Should show 3 tabs: Technical, Beginner, Advanced
 5. ✅ Each tab shows formatted analysis
 
 ### TC04: Job Recommendations

@@ -2,9 +2,6 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
-
-
 interface Article {
   _id: string;
   title: string;
@@ -19,9 +16,9 @@ interface AnalysisResult {
   url?: string;
   source?: string;
   summaries: {
-    executive: string;
     technical: string;
     beginner: string;
+    advanced: string;
   };
   jobRecommendations: string;
 }
@@ -29,12 +26,12 @@ interface AnalysisResult {
 type SummaryKey = keyof AnalysisResult["summaries"];
 
 const tabs: Array<{ key: SummaryKey; label: string; hint: string }> = [
-  { key: "executive", label: "Executive", hint: "Risk and action" },
   { key: "technical", label: "Technical", hint: "Findings and fixes" },
   { key: "beginner", label: "Beginner", hint: "Simple explanation" },
+  { key: "advanced", label: "Advanced", hint: "Deeper context" },
 ];
 
-function FormattedOutput({ text }: { text: string }) {
+function FormattedOutput({ text = "" }: { text?: string }) {
   const lines = text
     .replace(/\*\*/g, "")
     .split("\n")
@@ -84,7 +81,7 @@ export default function Home() {
   const [keyword, setKeyword] = useState("ransomware");
   const [selectedArticle, setSelectedArticle] = useState("");
   const [skills, setSkills] = useState("");
-  const [activeTab, setActiveTab] = useState<SummaryKey>("executive");
+  const [activeTab, setActiveTab] = useState<SummaryKey>("technical");
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [loadingNews, setLoadingNews] = useState(false);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
@@ -95,18 +92,34 @@ export default function Home() {
     [articles, selectedArticle]
   );
 
-  async function loadArticles() {
-    const response = await fetch(`${API_BASE}/api/news/articles`);
-    if (!response.ok) throw new Error("Could not load stored articles");
+  async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
+    const response = await fetch(`/api${path}`, init);
     const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Request failed");
+    }
+
+    return data as T;
+  }
+
+  async function loadArticles() {
+    const data = await fetchApi<Article[]>("/news/articles");
     setArticles(data);
     if (!selectedArticle && data[0]?._id) setSelectedArticle(data[0]._id);
   }
 
   useEffect(() => {
-    loadArticles().catch((err) => setError(err.message));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  async function init() {
+    try {
+      await loadArticles();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load articles");
+    }
+  }
+
+  init();
+}, []);
 
   async function fetchNews(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -115,14 +128,11 @@ export default function Home() {
     setLoadingNews(true);
 
     try {
-      const response = await fetch(`${API_BASE}/api/news/fetch`, {
+      const data = await fetchApi<{ articles: Article[] }>("/news/fetch", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ keyword }),
       });
-
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Could not fetch news");
 
       setArticles(data.articles);
       if (data.articles[0]?._id) setSelectedArticle(data.articles[0]._id);
@@ -144,16 +154,14 @@ export default function Home() {
     setLoadingAnalysis(true);
 
     try {
-      const response = await fetch(`${API_BASE}/api/ai/analyze`, {
+      const data = await fetchApi<AnalysisResult>("/ai/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ articleId: selectedArticle, skills }),
       });
 
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Could not analyze article");
       setResult(data);
-      setActiveTab("executive");
+      setActiveTab("technical");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not analyze article");
     } finally {

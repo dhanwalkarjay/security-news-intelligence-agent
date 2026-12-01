@@ -6,15 +6,17 @@ const baseRules = `Rules:
 - If the article does not include a detail, say "Not stated".`;
 
 module.exports = {
-  executivePrompt: (content) =>
-    `Create an executive-level cybersecurity brief.
+  advancedPrompt: (content) =>
+    `Create an advanced cybersecurity brief for experienced practitioners.
 
 ${baseRules}
 
 Length limit: maximum 5 bullets total, 12 words per bullet.
-Audience: leaders who need risk and action, not technical depth.
+Audience: experienced analysts who want deeper context, risk, and actions.
 
 Format exactly:
+Advanced Overview:
+- ...
 Impact:
 - ...
 Risk:

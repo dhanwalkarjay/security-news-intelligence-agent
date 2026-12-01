@@ -2,13 +2,13 @@ const { callGroq } = require("../crew");
 const prompts = require("../prompts");
 
 async function generateSummaries(content) {
-  const [executive, technical, beginner] = await Promise.all([
-    callGroq(prompts.executivePrompt(content)),
+  const [technical, beginner, advanced] = await Promise.all([
     callGroq(prompts.technicalPrompt(content)),
     callGroq(prompts.beginnerPrompt(content)),
+    callGroq(prompts.advancedPrompt(content)),
   ]);
 
-  return { executive, technical, beginner };
+  return { technical, beginner, advanced };
 }
 
 module.exports = generateSummaries;

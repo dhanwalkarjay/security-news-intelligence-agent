@@ -18,6 +18,7 @@ router.post("/analyze", async (req, res) => {
     if (!article) return res.status(404).json({ message: "Article not found" });
 
     const analyzed = analyzeArticle(article);
+    console.log("Content length:", analyzed.content.length);
     const [summaries, jobs] = await Promise.all([
       generateSummaries(analyzed.content),
       recommendJobs(analyzed.content, skills),
